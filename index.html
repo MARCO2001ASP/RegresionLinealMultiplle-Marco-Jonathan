@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regresión Lineal Múltiple</title>
+  <!-- Cargar Tailwind CSS desde CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <!-- Cargar Font Awesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Cargar archivo CSS local -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Cargar Chart.js para gráficos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+  <!-- Cargar simple-statistics para cálculos estadísticos -->
+  <script src="https://cdn.jsdelivr.net/npm/simple-statistics@7.8.0/dist/simple-statistics.min.js"></script>
+  <!-- Cargar math.js para operaciones matemáticas avanzadas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+</head>
+
+<body class="bg-gray-50 font-sans">
+  <!-- Contenedor principal -->
+  <div class="min-h-screen flex flex-col">
+    <!-- Encabezado -->
+    <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+      <div class="container mx-auto px-4 py-6">
+        <h1 class="text-3xl md:text-4xl font-bold text-center">Regresión Lineal Múltiple</h1>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+      <div class="flex flex-col md:flex-row gap-6">
+        
+        <!-- Barra lateral de navegación -->
+        <div class="md:w-1/4 bg-white rounded-lg shadow-md p-4">
+          <nav>
+            <ul>
+              <li class="mb-2">
+                <a href="#intro" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition active" data-tab="intro">
+                  <i class="fas fa-info-circle mr-2"></i> Introducción
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="#upload" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition" data-tab="upload">
+                  <i class="fas fa-upload mr-2"></i> Cargar Datos
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="#variables" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition" data-tab="variables">
+                  <i class="fas fa-sliders-h mr-2"></i> Seleccionar Variables
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="#results" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition" data-tab="results">
+                  <i class="fas fa-chart-line mr-2"></i> Resultados
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="#assumptions" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition" data-tab="assumptions">
+                  <i class="fas fa-check-circle mr-2"></i> Supuestos
+                </a>
+              </li>
+              <li class="mb-2">
+                <a href="#prompts" class="nav-tab block px-4 py-2 hover:bg-indigo-50 rounded-md transition" data-tab="prompts">
+                  <i class="fas fa-comment-alt mr-2"></i> Prompts
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        
+        <!-- Área de contenido -->
+        <div class="md:w-3/4 bg-white rounded-lg shadow-md p-6">
+          
+          <!-- Pestaña de Introducción -->
+          <div id="intro" class="tab-content active">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">¿Qué es la Regresión Lineal Múltiple?</h2>
+            
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="md:w-2/3">
+                <p class="mb-4 text-gray-700">
+                  La <strong>Regresión Lineal Múltiple</strong> es una técnica estadística utilizada para modelar la relación entre una variable dependiente (Y) y múltiples variables independientes (X₁, X₂, X₃, ..., Xₙ).
+                </p>
+                <p class="mb-4 text-gray-700">
+                  A diferencia de la regresión lineal simple, que utiliza una sola variable independiente, la regresión múltiple permite analizar la influencia conjunta de varios factores sobre la variable objetivo.
+                </p>
+                <p class="mb-4 text-gray-700">
+                  El modelo matemático tiene la forma:
+                  <div class="bg-gray-100 p-3 rounded-md text-center font-mono my-2">
+                    Y = β₀ + β₁X₁ + β₂X₂ + ... + βₙXₙ + ε
+                  </div>
+                  Donde:
+                </p>
+                <ul class="list-disc pl-6 mb-4 text-gray-700">
+                  <li><strong>Y</strong> es la variable dependiente (lo que queremos predecir)</li>
+                  <li><strong>X₁, X₂, ..., Xₙ</strong> son las variables independientes (predictores)</li>
+                  <li><strong>β₀</strong> es la intersección (valor de Y cuando todas las X son 0)</li>
+                  <li><strong>β₁, β₂, ..., βₙ</strong> son los coeficientes de regresión</li>
+                  <li><strong>ε</strong> es el término de error</li>
+                </ul>
+              </div>
+              
+              <div class="md:w-1/3">
+                <div class="bg-indigo-50 rounded-lg p-4 border-l-4 border-indigo-500">
+                  <h3 class="text-lg font-bold text-indigo-700 mb-2">Aplicaciones</h3>
+                  <ul class="list-disc pl-5 text-gray-700">
+                    <li>Predicción de ventas basada en múltiples factores</li>
+                    <li>Análisis de factores influyentes en rendimiento académico</li>
+                    <li>Estimación de precios inmobiliarios</li>
+                    <li>Estudios médicos con múltiples variables</li>
+                    <li>Modelado de comportamientos económicos</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mt-6">
+              <h3 class="text-xl font-semibold text-indigo-700 mb-3">Importancia en el Análisis de Datos</h3>
+              <p class="mb-3 text-gray-700">
+                La regresión lineal múltiple es una herramienta fundamental en el análisis de datos porque:
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div class="flex items-center mb-2">
+                    <i class="fas fa-search text-indigo-500 mr-2"></i>
+                    <h4 class="font-semibold">Identificación de relaciones</h4>
+                  </div>
+                  <p class="text-sm text-gray-600">Permite determinar qué variables tienen mayor influencia sobre el resultado objetivo.</p>
+                </div>
+                
+                <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div class="flex items-center mb-2">
+                    <i class="fas fa-chart-bar text-indigo-500 mr-2"></i>
+                    <h4 class="font-semibold">Cuantificación de efectos</h4>
+                  </div>
+                  <p class="text-sm text-gray-600">Mide el cambio esperado en Y por cada unidad de cambio en cada variable X.</p>
+                </div>
+                
+                <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div class="flex items-center mb-2">
+                    <i class="fas fa-magic text-indigo-500 mr-2"></i>
+                    <h4 class="font-semibold">Predicción</h4>
+                  </div>
+                  <p class="text-sm text-gray-600">Permite hacer pronósticos basados en un conjunto de valores de entrada.</p>
+                </div>
+                
+                <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div class="flex items-center mb-2">
+                    <i class="fas fa-filter text-indigo-500 mr-2"></i>
+                    <h4 class="font-semibold">Control de confusión</h4>
+                  </div>
+                  <p class="text-sm text-gray-600">Ayuda a aislar efectos específicos al controlar múltiples variables simultáneamente.</p>
+                </div>
+              </div>
+              
+              <div class="mt-6 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                <p class="text-blue-800">
+                  <i class="fas fa-info-circle mr-2"></i>
+                  <strong>Data set utilizado y probado:</strong> Vino_tinto.csv
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pestaña de Carga de Datos -->
+          <div id="upload" class="tab-content">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Cargar Datos</h2>
+            
+            <div class="mb-6">
+              <p class="mb-4 text-gray-700">
+                Para comenzar, carga tu archivo CSV exportado desde Excel con datos separados por comas. El archivo debe contener una fila de encabezado con los nombres de las variables.
+              </p>
+              
+              <div class="flex justify-center items-center border-2 border-dashed border-gray-300 rounded-lg p-6 bg-gray-50 hover:bg-gray-100 transition">
+                <div class="text-center">
+                  <i class="fas fa-file-csv text-4xl text-indigo-400 mb-3"></i>
+                  <h3 class="text-lg font-semibold mb-2">Arrastra tu archivo aquí</h3>
+                  <p class="text-sm text-gray-500 mb-3">o</p>
+                  <label for="fileInput" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md cursor-pointer transition">
+                    Seleccionar archivo
+                    <input type="file" id="fileInput" accept=".csv" class="hidden">
+                  </label>
+                  <p class="text-xs text-gray-500 mt-2">Formato soportado: CSV (separado por comas o punto y coma)</p>
+                </div>
+              </div>
+            </div>
+            
+            <div id="dataPreviewContainer" class="mt-8 hidden">
+              <h3 class="text-xl font-semibold text-indigo-700 mb-3">Vista previa de datos</h3>
+              <div class="overflow-x-auto">
+                <table id="dataPreviewTable" class="min-w-full bg-white border border-gray-200">
+                  <thead class="bg-gray-100">
+                    <tr id="tableHeader"></tr>
+                  </thead>
+                  <tbody id="tableBody"></tbody>
+                </table>
+              </div>
+              
+              <div class="mt-4">
+                <span id="rowCount" class="text-sm text-gray-600"></span>
+              </div>
+              
+              <div class="mt-6 flex justify-between items-center">
+                <div>
+                  <button id="resetDataBtn" class="bg-red-100 hover:bg-red-200 text-red-700 font-medium py-2 px-4 rounded-md transition">
+                    <i class="fas fa-trash-alt mr-1"></i> Borrar datos
+                  </button>
+                </div>
+                <div>
+                  <button id="proceedToVariablesBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md transition">
+                    Continuar <i class="fas fa-arrow-right ml-1"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <div id="noDataMessage" class="mt-6">
+              <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      No hay datos cargados. Por favor, sube un archivo para continuar.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pestaña de Selección de Variables -->
+          <div id="variables" class="tab-content">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Seleccionar Variables</h2>
+            
+            <div id="noDataForVariables" class="mb-6">
+              <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      No hay datos cargados. Por favor, ve a la sección "Cargar Datos" primero.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div id="variableSelectionContainer" class="hidden">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Variables Independientes (X) -->
+                <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                  <h3 class="text-lg font-semibold text-indigo-700 mb-3">
+                    <i class="fas fa-cubes mr-2"></i> Variables Predictoras (X)
+                  </h3>
+                  <p class="text-sm text-gray-600 mb-4">
+                    Selecciona las variables que usarás como predictores en tu modelo.
+                  </p>
+                  
+                  <div class="mb-3">
+                    <div class="flex justify-end mb-2">
+                      <button id="selectAllVars" class="text-xs text-indigo-600 hover:text-indigo-800">
+                        Seleccionar todas
+                      </button>
+                      <span class="mx-2 text-gray-400">|</span>
+                      <button id="deselectAllVars" class="text-xs text-indigo-600 hover:text-indigo-800">
+                        Deseleccionar todas
+                      </button>
+                    </div>
+                    
+                    <div id="independentVarsContainer" class="max-h-60 overflow-y-auto border border-gray-200 rounded p-3">
+                      <!-- Los checkboxes se agregarán dinámicamente aquí -->
+                      <div class="text-center text-gray-400 py-4">
+                        No hay variables disponibles
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Variable Dependiente (Y) -->
+                <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
+                  <h3 class="text-lg font-semibold text-indigo-700 mb-3">
+                    <i class="fas fa-bullseye mr-2"></i> Variable Objetivo (Y)
+                  </h3>
+                  <p class="text-sm text-gray-600 mb-4">
+                    Selecciona la variable que deseas predecir.
+                  </p>
+                  
+                  <div class="mb-3">
+                    <select id="dependentVarSelect" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                      <option value="">Selecciona una variable</option>
+                      <!-- Las opciones se agregarán dinámicamente aquí -->
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="mt-6">
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500 mb-6">
+                  <p class="text-blue-800">
+                    <i class="fas fa-lightbulb mr-2"></i>
+                    <strong>Consejo:</strong> Para un buen modelo, selecciona variables predictoras que creas que tienen una relación con la variable objetivo, pero evita incluir variables que sean muy similares entre sí.
+                  </p>
+                </div>
+                
+                <div class="flex justify-end">
+                  <button id="runRegressionBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-6 rounded-md transition disabled:bg-gray-400 disabled:cursor-not-allowed">
+                    <i class="fas fa-calculator mr-2"></i> Ejecutar Regresión
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pestaña de Resultados -->
+          <div id="results" class="tab-content">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Resultados</h2>
+            
+            <div id="noResultsMessage">
+              <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      No hay resultados disponibles. Por favor, selecciona variables y ejecuta la regresión primero.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div id="resultsContainer" class="hidden">
+              <!-- Resumen del Modelo -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">Resumen del Modelo</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="results-card bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500">R² (Coeficiente de determinación)</h4>
+                    <p id="r2Value" class="text-2xl font-bold text-indigo-600">-</p>
+                    <div class="tooltip mt-1">
+                      <i class="fas fa-info-circle text-gray-400"></i>
+                      <span class="tooltiptext">Indica qué porcentaje de la variabilidad en Y es explicada por las variables X. Más cercano a 1 es mejor.</span>
+                    </div>
+                  </div>
+                  
+                  <div class="results-card bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500">R² Ajustado</h4>
+                    <p id="adjustedR2Value" class="text-2xl font-bold text-indigo-600">-</p>
+                    <div class="tooltip mt-1">
+                      <i class="fas fa-info-circle text-gray-400"></i>
+                      <span class="tooltiptext">Similar a R², pero penaliza por añadir variables poco útiles. Preferible para comparar modelos.</span>
+                    </div>
+                  </div>
+                  
+                  <div class="results-card bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    <h4 class="text-sm font-medium text-gray-500">Error Estándar</h4>
+                    <p id="stdErrorValue" class="text-2xl font-bold text-indigo-600">-</p>
+                    <div class="tooltip mt-1">
+                      <i class="fas fa-info-circle text-gray-400"></i>
+                      <span class="tooltiptext">Medida de la precisión de las predicciones. Valores más pequeños indican mejor ajuste.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Tabla de Coeficientes -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">Coeficientes</h3>
+                <div class="overflow-x-auto">
+                  <table class="min-w-full bg-white border border-gray-200">
+                    <thead class="bg-gray-100">
+                      <tr>
+                        <th class="py-2 px-4 border-b text-left">Variable</th>
+                        <th class="py-2 px-4 border-b text-right">Coeficiente (β)</th>
+                        <th class="py-2 px-4 border-b text-right">Error Estándar</th>
+                        <th class="py-2 px-4 border-b text-right">t-valor</th>
+                        <th class="py-2 px-4 border-b text-right">p-valor</th>
+                      </tr>
+                    </thead>
+                    <tbody id="coefficientsTableBody">
+                      <!-- Los coeficientes se agregarán dinámicamente aquí -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              
+              <!-- Gráficos -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">Visualizaciones</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    <h4 class="font-medium mb-2">Valores Reales vs. Predichos</h4>
+                    <div class="chart-container">
+                      <canvas id="predictedVsActualChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-3">
+                      <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                      Esta gráfica muestra qué tan cerca están las predicciones del modelo de los valores reales. Puntos cercanos a la línea diagonal indican mejor ajuste.
+                    </p>
+                  </div>
+                  
+                  <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                    <h4 class="font-medium mb-2">Residuos vs. Valores Ajustados</h4>
+                    <div class="chart-container">
+                      <canvas id="residualsChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-3">
+                      <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                      Los residuos son las diferencias entre valores reales y predichos. Idealmente, deberían distribuirse aleatoriamente alrededor de la línea horizontal y=0.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Interpretación -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">Interpretación Automática</h3>
+                <div class="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+                  <div id="modelInterpretation" class="text-gray-700">
+                    <!-- La interpretación se agregará dinámicamente aquí -->
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Botón de Descarga de Reporte -->
+              <div class="flex justify-end">
+                <button id="downloadReportBtn" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md transition">
+                  <i class="fas fa-file-download mr-2"></i> Descargar Reporte
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pestaña de Supuestos -->
+          <div id="assumptions" class="tab-content">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-4">Verificación de Supuestos</h2>
+            
+            <div id="noAssumptionsData">
+              <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                      No hay resultados disponibles. Por favor, ejecuta la regresión primero.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div id="assumptionsContainer" class="hidden">
+              <p class="mb-4 text-gray-700">
+                Para que un modelo de regresión lineal múltiple sea válido, debe cumplir con ciertos supuestos. Aquí evaluamos los principales:
+              </p>
+              
+              <!-- Linealidad -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">1. Linealidad</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div class="md:col-span-1">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm h-full">
+                      <h4 class="font-medium mb-2">¿Qué significa?</h4>
+                      <p class="text-sm text-gray-600">
+                        Este supuesto implica que la relación entre las variables independientes y la variable dependiente es lineal.
+                      </p>
+                      <div class="mt-4">
+                        <div class="flex items-center">
+                          <div id="linearityIndicator" class="w-5 h-5 rounded-full bg-gray-200"></div>
+                          <p id="linearityStatus" class="ml-2 text-sm font-medium">Pendiente</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                      <h4 class="font-medium mb-2">Prueba de Linealidad</h4>
+                      <div class="chart-container">
+                        <canvas id="linearityChart"></canvas>
+                      </div>
+                      <p class="text-sm text-gray-600 mt-3">
+                        <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                        En un modelo con buena linealidad, los residuos no deberían mostrar patrones sistemáticos cuando se grafican contra los valores predichos.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Normalidad de los Residuos -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">2. Normalidad de los Residuos</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div class="md:col-span-1">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm h-full">
+                      <h4 class="font-medium mb-2">¿Qué significa?</h4>
+                      <p class="text-sm text-gray-600">
+                        Los errores (residuos) del modelo deben seguir una distribución normal para que las pruebas de hipótesis sean válidas.
+                      </p>
+                      <div class="mt-4">
+                        <div class="flex items-center">
+                          <div id="normalityIndicator" class="w-5 h-5 rounded-full bg-gray-200"></div>
+                          <p id="normalityStatus" class="ml-2 text-sm font-medium">Pendiente</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                      <h4 class="font-medium mb-2">Histograma de Residuos</h4>
+                      <div class="chart-container">
+                        <canvas id="normalityChart"></canvas>
+                      </div>
+                      <p class="text-sm text-gray-600 mt-3">
+                        <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                        Un histograma con forma de campana indica que los residuos siguen una distribución normal.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Homoscedasticidad -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">3. Homoscedasticidad</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div class="md:col-span-1">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm h-full">
+                      <h4 class="font-medium mb-2">¿Qué significa?</h4>
+                      <p class="text-sm text-gray-600">
+                        La varianza de los errores debe ser constante para todos los valores de X. La dispersión de los residuos no debería cambiar a lo largo del rango de valores predichos.
+                      </p>
+                      <div class="mt-4">
+                        <div class="flex items-center">
+                          <div id="homoscedasticityIndicator" class="w-5 h-5 rounded-full bg-gray-200"></div>
+                          <p id="homoscedasticityStatus" class="ml-2 text-sm font-medium">Pendiente</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                      <h4 class="font-medium mb-2">Residuos vs. Valores Ajustados (escala absoluta)</h4>
+                      <div class="chart-container">
+                        <canvas id="homoscedasticityChart"></canvas>
+                      </div>
+                      <p class="text-sm text-gray-600 mt-3">
+                        <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                        Si los residuos se dispersan uniformemente, hay homoscedasticidad. Si forman patrones (como un embudo), hay heteroscedasticidad.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- No Multicolinealidad -->
+              <div class="mb-8">
+                <h3 class="text-xl font-semibold text-indigo-700 mb-3">4. No Multicolinealidad</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div class="md:col-span-1">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm h-full">
+                      <h4 class="font-medium mb-2">¿Qué significa?</h4>
+                      <p class="text-sm text-gray-600">
+                        Las variables independientes no deben estar altamente correlacionadas entre sí, ya que esto puede afectar la estabilidad y precisión de los coeficientes.
+                      </p>
+                      <div class="mt-4">
+                        <div class="flex items-center">
+                          <div id="multicollinearityIndicator" class="w-5 h-5 rounded-full bg-gray-200"></div>
+                          <p id="multicollinearityStatus" class="ml-2 text-sm font-medium">Pendiente</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="md:col-span-2">
+                    <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                      <h4 class="font-medium mb-2">Matriz de Correlación</h4>
+                      <div class="overflow-x-auto">
+                        <table id="correlationTable" class="min-w-full bg-white border border-gray-200">
+                          <thead class="bg-gray-100">
+                            <tr id="correlationTableHeader">
+                              <th class="py-2 px-3 border-b text-left">Variables</th>
+                            </tr>
+                          </thead>
+                          <tbody id="correlationTableBody">
+                            <!-- Los datos se agregarán dinámicamente aquí -->
+                          </tbody>
+                        </table>
+                      </div>
+                      <p class="text-sm text-gray-600 mt-3">
+                        <i class="fas fa-info-circle mr-1 text-indigo-500"></i>
+                        Valores cercanos a +1 o -1 indican alta correlación entre variables, lo que puede sugerir multicolinealidad.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Resumen -->
+              <div class="bg-indigo-50 rounded-lg p-5 border border-indigo-200">
+                <h3 class="text-lg font-semibold text-indigo-700 mb-3">Resumen de Supuestos</h3>
+                <ul id="assumptionsSummaryList" class="list-disc pl-5 text-gray-700">
+                  <!-- Se llenará dinámicamente -->
+                </ul>
+                
+                <div class="mt-4 pt-4 border-t border-indigo-200">
+                  <p id="assumptionsOverallStatus" class="font-medium">
+                    <!-- Mensaje de estado general -->
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña de Prompts -->
+          <div id="prompts" class="tab-content">
+            <h2 class="text-2xl font-bold text-[#5B0E2D] mb-4">Distribución sugerida de prompts por IA</h2>
+            
+            <div class="bg-white rounded-lg shadow-md p-6 relative overflow-hidden">
+              <!-- Patrón de fondo de vino -->
+              <div class="absolute inset-0 bg-cover bg-center opacity-5" style="background-image: url('https://img.freepik.com/free-photo/wine-barrel-vineyard-wine-concept_23-2149198121.jpg');"></div>
+              
+              <div class="relative z-10">
+                <div class="mb-8">
+                  <h3 class="text-xl font-semibold text-[#5B0E2D] mb-3 flex items-center">
+                    🔹 ChatGPT → 4 Prompts <span class="text-gray-500 text-base ml-2">(más orientados a gráficas y cálculos básicos)</span>
+                  </h3>
+                  
+                  <p class="mb-3 text-gray-700">
+                    <strong>¿Por qué se usaron estos prompts en ChatGPT?</strong> <em>Se usó para generar visualizaciones básicas y explicaciones sencillas en JavaScript.</em>
+                  </p>
+                  
+                  <ol class="list-decimal pl-8 mb-4 text-gray-700 space-y-2">
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Visualización de relaciones:</strong> "Genera un código de Chart.js para visualizar la relación entre las variables X e Y de mi conjunto de datos. Necesito un gráfico de dispersión con línea de regresión y etiquetas claras."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Cálculos de regresión simple:</strong> "Explícame cómo calcular los coeficientes de regresión manualmente usando el método de mínimos cuadrados para estas variables [lista de variables]. Incluye las fórmulas paso a paso."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Interpretación básica:</strong> "¿Cómo debo interpretar este resultado de regresión? Mi R² es [valor], y mis coeficientes son [lista de coeficientes]. Explícame en términos sencillos."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Transformación de datos:</strong> "Mis datos presentan asimetría. ¿Qué transformaciones podría aplicar para normalizarlos? Necesito código JavaScript que implemente estas transformaciones."
+                    </li>
+                  </ol>
+                  
+                  <div class="bg-[#f8f1f3] border-l-4 border-[#5B0E2D] p-4 rounded-r-md mt-4">
+                    <p class="text-gray-700">
+                      <i class="fas fa-lightbulb text-[#5B0E2D] mr-2"></i>
+                      <strong>Uso de ChatGPT:</strong> Aproveche su capacidad para generar explicaciones claras, visualizaciones y código sencillo. Es ideal para obtener interpretaciones accesibles y visualizaciones rápidas de los resultados de tu análisis.
+                    </p>
+                  </div>
+                </div>
+                
+                <div class="mb-8">
+                  <h3 class="text-xl font-semibold text-[#5B0E2D] mb-3 flex items-center">
+                    🔹 DeepSeek → 6 Prompts <span class="text-gray-500 text-base ml-2">(más técnicos, estadística y supuestos)</span>
+                  </h3>
+                  
+                  <p class="mb-3 text-gray-700">
+                    <strong>¿Por qué se usaron estos prompts en DeepSeek?</strong> <em>Se usó para implementar validaciones estadísticas avanzadas y operaciones matemáticas en profundidad.</em>
+                  </p>
+                  
+                  <ol class="list-decimal pl-8 mb-4 text-gray-700 space-y-2">
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Matriz de correlación avanzada:</strong> "Desarrolla un algoritmo completo en JavaScript para calcular y visualizar una matriz de correlación con corrección de significancia estadística y detección de multicolinealidad."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Pruebas de supuestos:</strong> "Crea funciones JavaScript para realizar pruebas completas de los supuestos de regresión: Shapiro-Wilk para normalidad, Breusch-Pagan para homoscedasticidad, y Factor de Inflación de Varianza para multicolinealidad."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Selección de variables:</strong> "Implementa un algoritmo de selección de variables paso a paso (stepwise) utilizando el criterio AIC y BIC para encontrar el modelo óptimo. Detalla la matemática."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Validación cruzada:</strong> "Diseña un sistema de validación cruzada k-fold para evaluar el rendimiento del modelo de regresión. Incluye métricas RMSE, MAE y R² ajustado."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Valores atípicos e influyentes:</strong> "Explica e implementa métodos para detectar observaciones atípicas e influyentes: distancia de Cook, DFFITS, y residuos estudentizados."
+                    </li>
+                    <li class="border-l-2 border-[#5B0E2D] pl-3 py-1">
+                      <strong>Regresión robusta:</strong> "Desarrolla un algoritmo de regresión robusta utilizando M-estimadores de Huber para manejar valores atípicos en el conjunto de datos."
+                    </li>
+                  </ol>
+                  
+                  <div class="bg-[#f8f1f3] border-l-4 border-[#5B0E2D] p-4 rounded-r-md mt-4">
+                    <p class="text-gray-700">
+                      <i class="fas fa-brain text-[#5B0E2D] mr-2"></i>
+                      <strong>Uso para DeepSeek:</strong> Utilice su potencia para implementaciones técnicas avanzadas y análisis estadístico profundo. Es especialmente útil para crear algoritmos complejos, validar supuestos y desarrollar métodos avanzados de diagnóstico del modelo.
+                    </p>
+                  </div>
+                </div>
+                
+                
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    
+    <!-- Pie de página -->
+    <footer class="bg-gray-800 text-white py-6 mt-10">
+      <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
+        <div>
+          <p class="text-center md:text-left">Solis Pardo Marco Antonio | Espinoza Brindis Jonathan</p>
+        </div>
+        <div class="mt-3 md:mt-0">
+          <p class="text-sm text-gray-400">Regresión Lineal Múltiple UPP</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Cargar archivo JavaScript local -->
+  <script src="script.js"></script>
+</body>
+</html>
